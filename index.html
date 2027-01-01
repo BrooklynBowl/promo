@@ -135,11 +135,17 @@ function avg(b){ return b.guests ? fmt(b.revenue / b.guests, '₽') : '—'; }
 
 /* группы кодов — из шапки вкладки, скрипт отдаёт их список */
 var GROUPS_DEFAULT = [{key:'online',label:'Онлайн (СРМ)'},{key:'bloggers',label:'Блогеры'},
-                      {key:'media',label:'СМИ онлайн'},{key:'offline',label:'Офлайн'}];
-function groupList(){ return (state.data && state.data.groups) || GROUPS_DEFAULT; }
+                      {key:'media',label:'СМИ онлайн, РК'},{key:'offline',label:'Офлайн'}];
+/* названия на странице; в шапке таблицы строка по-прежнему «СМИ ОНЛАЙН» */
+var LABELS = { media: 'СМИ онлайн, РК' };
+function groupList(){
+  return ((state.data && state.data.groups) || GROUPS_DEFAULT).map(function(g){
+    return LABELS[g.key] ? { key: g.key, label: LABELS[g.key] } : g;
+  });
+}
 function groupLabel(k){
   var g = groupList().filter(function(x){ return x.key === k; })[0];
-  return g ? g.label.replace(/^\S/, function(c){ return c.toLowerCase(); }) : 'онлайн';
+  return g ? g.label.replace(/^\S(?![А-ЯЁ])/, function(c){ return c.toLowerCase(); }) : 'онлайн';
 }
 function gbox(o, k){
   if (o.groups && o.groups[k]) return o.groups[k];
